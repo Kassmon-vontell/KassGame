@@ -15,6 +15,7 @@ import com.kassmon.exceptions.ParserException;
 
 import static com.kassmon.asm.ast.statment.command.CommandId.*;
 
+@SuppressWarnings("unused")
 public class Parser{
 	
 	Lexer lexer;
@@ -154,9 +155,8 @@ public class Parser{
 		Token token = lexer.lex(false);
 		
 		switch (token.getType()) {
-			case STATEMENT -> {
+			case STATEMENT ->
 				throw new ParserException("Unexpected statement token on line " + token.getLine());
-			}
 			case REGISTER_KEYWORD -> {
 					return new Arg(token.getLexeme(), ArgType.REGISTER_KEYWORD, token.getLine());
 			}
@@ -173,9 +173,9 @@ public class Parser{
 				return new Arg(token.getLexeme().substring(1), ArgType.LABEL, token.getLine());
 			}
 			
-			default -> {
+			default ->
 				throw new ParserException("Unexpected token type: " + token.getType());
-			}
+			
 		}
 	}
 	

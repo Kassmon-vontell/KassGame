@@ -25,7 +25,6 @@ public enum CommandId{
 	JLT,
 	JGT,
 	
-	EOF
 	
 	
 }

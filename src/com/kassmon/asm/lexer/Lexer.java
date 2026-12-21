@@ -6,6 +6,7 @@ import com.kassmon.exceptions.LexerException;
 
 import static com.kassmon.asm.lexer.TokenType.*;
 
+@SuppressWarnings("unused")
 public class Lexer {
 
     private String input;
