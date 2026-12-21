@@ -6,7 +6,6 @@ public enum ArgType{
 	
 	INTEGER,
 	HEX,
-	CHARACTER,
 	
 	REGISTER,
 	

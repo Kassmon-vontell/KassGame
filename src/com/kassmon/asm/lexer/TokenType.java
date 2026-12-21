@@ -6,7 +6,6 @@ public enum TokenType {
 	
 	INTEGER,
 	HEX,
-	CHARACTER,
 	
 	REGISTER,
 	

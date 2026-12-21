@@ -166,9 +166,6 @@ public class Parser{
 			case HEX -> {
 				return new Arg(token.getLexeme().substring(2), ArgType.HEX, token.getLine());
 			}
-			case CHARACTER -> {
-				return new Arg(token.getLexeme().substring(2), ArgType.CHARACTER, token.getLine());
-			}
 			case REGISTER -> {
 				return new Arg(token.getLexeme().substring(1), ArgType.REGISTER, token.getLine());
 			}
