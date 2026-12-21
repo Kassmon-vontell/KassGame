@@ -1,4 +1,6 @@
-package com.kassmon.asm.parser.statment;
+package com.kassmon.asm.ast.statment.info;
+
+import com.kassmon.asm.ast.statment.Statement;
 
 public class Label extends Statement{
 	

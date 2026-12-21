@@ -1,4 +1,4 @@
-package com.kassmon.asm.parser.statment;
+package com.kassmon.asm.ast.statment;
 
 public abstract class Statement{
 	

@@ -1,14 +1,19 @@
 package com.kassmon.asm.parser;
 
+import com.kassmon.asm.ast.Script;
+import com.kassmon.asm.ast.statment.command.Command;
+import com.kassmon.asm.ast.statment.command.CommandId;
+import com.kassmon.asm.ast.statment.info.Eof;
+import com.kassmon.asm.ast.statment.info.Label;
 import com.kassmon.asm.lexer.Lexer;
 import com.kassmon.asm.lexer.Token;
 import com.kassmon.asm.lexer.TokenType;
-import com.kassmon.asm.parser.argument.Arg;
-import com.kassmon.asm.parser.argument.ArgType;
-import com.kassmon.asm.parser.statment.*;
+import com.kassmon.asm.ast.argument.Arg;
+import com.kassmon.asm.ast.argument.ArgType;
+import com.kassmon.asm.ast.statment.*;
 import com.kassmon.exceptions.ParserException;
 
-import static com.kassmon.asm.parser.statment.CommandId.*;
+import static com.kassmon.asm.ast.statment.command.CommandId.*;
 
 public class Parser{
 	

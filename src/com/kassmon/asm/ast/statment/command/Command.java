@@ -1,6 +1,7 @@
-package com.kassmon.asm.parser.statment;
+package com.kassmon.asm.ast.statment.command;
 
-import com.kassmon.asm.parser.argument.Arg;
+import com.kassmon.asm.ast.argument.Arg;
+import com.kassmon.asm.ast.statment.Statement;
 
 public class Command extends Statement{
 	

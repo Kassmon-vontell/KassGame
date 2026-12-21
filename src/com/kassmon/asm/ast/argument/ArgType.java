@@ -1,4 +1,4 @@
-package com.kassmon.asm.parser.argument;
+package com.kassmon.asm.ast.argument;
 
 public enum ArgType{
 	

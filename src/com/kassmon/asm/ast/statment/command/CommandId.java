@@ -1,4 +1,4 @@
-package com.kassmon.asm.parser.statment;
+package com.kassmon.asm.ast.statment.command;
 
 public enum CommandId{
 	NOP,
