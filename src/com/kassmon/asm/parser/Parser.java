@@ -11,31 +11,40 @@ import com.kassmon.asm.lexer.TokenType;
 import com.kassmon.asm.ast.argument.Arg;
 import com.kassmon.asm.ast.argument.ArgType;
 import com.kassmon.asm.ast.statment.*;
+import com.kassmon.exceptions.LexerException;
 import com.kassmon.exceptions.ParserException;
+
+import java.util.ArrayList;
 
 import static com.kassmon.asm.ast.statment.command.CommandId.*;
 
 @SuppressWarnings("unused")
 public class Parser{
 	
-	Lexer lexer;
+	protected Lexer lexer;
+	protected final ArrayList<ParserException> exceptions = new ArrayList<>();
 	
 	public Parser(String script) {
 		this.lexer = new Lexer(script);
 	}
-	
+
 	public Script parse() {
 		Script script = new Script();
 		Statement statement;
 		
 		while (true) {
-			statement = parseStatement();
-			script.addStatement(statement);
-			if (statement instanceof Eof) return script;
+			try {
+				statement = parseStatement();
+				script.addStatement(statement);
+				if (statement instanceof Eof) break;
+			} catch (ParserException e) {
+				exceptions.add(e);
+			}
 		}
+		return script;
 	}
 	
-	public Statement parseStatement() {
+	private Statement parseStatement() {
 		Token token = lexer.lex(true);
 		if (token.getType() == TokenType.LABEL) return parseLabel();
 		if (token.getType() == TokenType.STATEMENT) return parseCommand();
@@ -173,14 +182,30 @@ public class Parser{
 				return new Arg(token.getLexeme().substring(1), ArgType.LABEL, token.getLine());
 			}
 			
-			default ->
-				throw new ParserException("Unexpected token type: " + token.getType());
+			default -> throw new ParserException("Unexpected token type: " + token.getType());
 			
 		}
 	}
 	
 	private Arg nullArg() {
 		return new Arg("", ArgType.NONE, -1);
+	}
+	
+	//error handling
+	public boolean hasLexerExceptions() {
+		return lexer.hasExceptions();
+	}
+	
+	public ArrayList<LexerException> getLexerExceptions() {
+		return lexer.getExceptions();
+	}
+	
+	public boolean hasParserExceptions() {
+		return !exceptions.isEmpty();
+	}
+	
+	public ArrayList<ParserException> getParserExceptions() {
+		return exceptions;
 	}
 	
 }

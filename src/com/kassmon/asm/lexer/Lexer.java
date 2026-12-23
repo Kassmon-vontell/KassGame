@@ -13,6 +13,8 @@ public class Lexer {
     private final ArrayList<TokenPattern> tokenPatterns = new ArrayList<>();
     private int lineNumber = 1;
     
+    private final ArrayList<LexerException> exceptions = new ArrayList<>();
+    
     public Lexer(String input) {
         this.input = input;
         initTokens();
@@ -57,6 +59,16 @@ public class Lexer {
     }
     
     public Token lex(boolean peek) {
+        while (true) {
+            try {
+                return tokenize(peek);
+            } catch (LexerException e) {
+                this.exceptions.add(e);
+            }
+        }
+    }
+    
+    private Token tokenize(boolean peek) {
         StringBuilder unknownCharacters = new StringBuilder();
         while (true) {
             Token token = getToken(true);
@@ -99,20 +111,11 @@ public class Lexer {
         return null;
     }
     
-    public ArrayList<LexerException> verifyInput() {
-        String backupInput = input;
-        int backupLine = lineNumber;
-        ArrayList<LexerException> exceptions = new ArrayList<>();
-        while (true) {
-            try {
-                Token token = lex(false);
-                if (token.getType() == EOF) break;
-            } catch (LexerException e) {
-                exceptions.add(e);
-            }
-        }
-        input = backupInput;
-        lineNumber = backupLine;
+    public boolean hasExceptions() {
+        return !exceptions.isEmpty();
+    }
+    
+    public ArrayList<LexerException> getExceptions() {
         return exceptions;
     }
     

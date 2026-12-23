@@ -21,9 +21,16 @@ public class Checker{
 	
 	public void verify(){
 		try {
-			check();
+			checkForEof();
 		} catch (ParserException e){
 			errors.add(e);
+		}
+		for (int i = 0; i < script.getStatementCount(); i++) {
+			try {
+				check(i);
+			} catch (ParserException e){
+				errors.add(e);
+			}
 		}
 	}
 	
@@ -39,19 +46,25 @@ public class Checker{
 		return errors.get(index);
 	}
 	
-	private void check() {
-		checkForEof();
-		for (int i = 0; i < script.getStatementCount(); i++){
-			if (script.getStatement(i) instanceof Command command)
-				checkCommand(command);
-			if (script.getStatement(i) instanceof Label label)
-				checkLabel(label);
-		}
+	public ArrayList<ParserException> getErrors() {
+		return errors;
+	}
+	
+	private void check(int statementIndex) {
+		if (script.getStatement(statementIndex) instanceof Command command)
+			checkCommand(command);
+		if (script.getStatement(statementIndex) instanceof Label label)
+			checkLabel(label);
 	}
 	
 	private void checkForEof() {
-		if (!(script.getStatement(script.getStatementCount() - 1) instanceof Eof))
-			throw new ParserException("Script must end with EOF statement.");
+		for (int i = 0; i < script.getStatementCount(); i++){
+			if(script.getStatement(i) instanceof Eof){
+				if(i == script.getStatementCount() - 1) return;
+				throw new ParserException("EOF statement must be the last statement in the script.");
+			}
+		}
+		throw new ParserException("Script must end with EOF statement.");
 	}
 	
 	private void checkLabel(Label label) {
