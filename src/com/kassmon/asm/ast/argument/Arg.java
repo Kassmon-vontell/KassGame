@@ -1,6 +1,6 @@
 package com.kassmon.asm.ast.argument;
 
-public record Arg(String argument, ArgType type, int line){
+public record Arg(String value, ArgType type, int line){
 
 
 }

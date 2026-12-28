@@ -5,18 +5,18 @@ import com.kassmon.asm.ast.statment.Statement;
 
 public class Command extends Statement{
 	
-	private final CommandId type;
+	private final String type;
 	private final Arg left;
 	private final Arg right;
 	
-	public Command(CommandId type, Arg left, Arg right, int line) {
+	public Command(String type, Arg left, Arg right, int line) {
 		super(line);
 		this.type = type;
 		this.left = left;
 		this.right = right;
 	}
 	
-	public CommandId getType() {
+	public String getType() {
 		return type;
 	}
 	

@@ -74,29 +74,31 @@ public class Checker{
 	
 	private void checkCommand(Command command){
 		switch (command.getType()){
-			case NOP -> checkNopCommand(command);
+			case "nop" -> checkNopCommand(command);
 			
-			case ADD -> checkAddCommand(command);
-			case SUB -> checkSubCommand(command);
-			case MUL -> checkMulCommand(command);
-			case DIV -> checkDivCommand(command);
-			case MOD -> checkModCommand(command);
+			case "add" -> checkAddCommand(command);
+			case "sub" -> checkSubCommand(command);
+			case "mul" -> checkMulCommand(command);
+			case "div" -> checkDivCommand(command);
+			case "mod" -> checkModCommand(command);
 			
-			case NOT -> checkNotCommand(command);
-			case OR -> checkOrCommand(command);
-			case AND -> checkAndCommand(command);
-			case XOR -> checkXorCommand(command);
+			case "not" -> checkNotCommand(command);
+			case "or" -> checkOrCommand(command);
+			case "and" -> checkAndCommand(command);
+			case "xor" -> checkXorCommand(command);
 			
-			case JMP -> checkJmpCommand(command);
-			case LOAD -> checkLoadCommand(command);
-			case STORE -> checkStoreCommand(command);
-			case MOV -> checkMovCommand(command);
+			case "jmp" -> checkJmpCommand(command);
+			case "mov" -> checkMovCommand(command);
 			
-			case CMP -> checkCmpCommand(command);
-			case JEQ -> checkJeqCommand(command);
-			case JNE -> checkJneCommand(command);
-			case JLT -> checkJltCommand(command);
-			case JGT -> checkJgtCommand(command);
+			case "cmp" -> checkCmpCommand(command);
+			case "je" -> checkJeCommand(command);
+			case "jne" -> checkJneCommand(command);
+			case "jg" -> checkJgCommand(command);
+			case "jge" -> checkJgeCommand(command);
+			case "jl" -> checkJlCommand(command);
+			case "jle" -> checkJleCommand(command);
+			
+			default -> throw new ParserException("Unknown command on line " + command.getLine());
 		}
 	}
 	
@@ -227,30 +229,6 @@ public class Checker{
 		if (command.getRight().type() != ArgType.NONE)
 			throw new ParserException("Command JMP has invalid second argument");
 	}
-	private void checkLoadCommand(Command command) {
-		if (command.getLeft() == null || command.getRight() == null)
-			throw new ParserException("Command LOAD must have 2 arguments not Null arguments.");
-		
-		if(command.getLeft().type() != ArgType.REGISTER)
-			throw new ParserException("Command LOAD has invalid first argument");
-		
-		if (command.getRight().type() == ArgType.INTEGER) return;
-		if (command.getRight().type() == ArgType.HEX) return;
-		if (command.getRight().type() == ArgType.REGISTER) return;
-		throw new ParserException("Command LOAD has invalid second argument");
-	}
-	private void checkStoreCommand(Command command) {
-		if (command.getLeft() == null || command.getRight() == null)
-			throw new ParserException("Command STORE must have 2 arguments not Null arguments.");
-		
-		if(command.getLeft().type() != ArgType.REGISTER)
-			throw new ParserException("Command STORE has invalid first argument");
-		
-		if (command.getRight().type() == ArgType.INTEGER) return;
-		if (command.getRight().type() == ArgType.HEX) return;
-		if (command.getRight().type() == ArgType.REGISTER) return;
-		throw new ParserException("Command STORE has invalid second argument");
-	}
 	private void checkMovCommand(Command command) {
 		if (command.getLeft() == null || command.getRight() == null)
 			throw new ParserException("Command MOV must have 2 arguments not Null arguments.");
@@ -278,15 +256,15 @@ public class Checker{
 		if (command.getRight().type() == ArgType.REGISTER) return;
 		throw new ParserException("Command CMP has invalid second argument");
 	}
-	private void checkJeqCommand(Command command) {
+	private void checkJeCommand(Command command) {
 		if (command.getLeft() == null || command.getRight() == null)
-			throw new ParserException("Command JEQ must have 1 argument not Null arguments.");
+			throw new ParserException("Command JE must have 1 argument not Null arguments.");
 		
 		if(command.getLeft().type() != ArgType.LABEL)
-			throw new ParserException("Command JEQ has invalid first argument");
+			throw new ParserException("Command JE has invalid first argument");
 		
 		if (command.getRight().type() != ArgType.NONE)
-			throw new ParserException("Command JEQ has invalid second argument");
+			throw new ParserException("Command JE has invalid second argument");
 	}
 	private void checkJneCommand(Command command) {
 		if (command.getLeft() == null || command.getRight() == null)
@@ -298,25 +276,53 @@ public class Checker{
 		if (command.getRight().type() != ArgType.NONE)
 			throw new ParserException("Command JNE has invalid second argument");
 	}
-	private void checkJltCommand(Command command) {
+	private void checkJgCommand(Command command) {
 		if (command.getLeft() == null || command.getRight() == null)
-			throw new ParserException("Command JLT must have 1 argument not Null arguments.");
+			throw new ParserException("Command JG must have 1 argument not Null arguments.");
 		
 		if(command.getLeft().type() != ArgType.LABEL)
-			throw new ParserException("Command JLT has invalid first argument");
+			throw new ParserException("Command JG has invalid first argument");
 		
 		if (command.getRight().type() != ArgType.NONE)
-			throw new ParserException("Command JLT has invalid second argument");
+			throw new ParserException("Command JG has invalid second argument");
 	}
-	private void checkJgtCommand(Command command) {
-		if (command.getLeft() == null || command.getRight() == null)
-			throw new ParserException("Command JGT must have 1 argument not Null arguments.");
+	private void checkJgeCommand(Command command){
+		if(command.getLeft() == null || command.getRight() == null)
+			throw new ParserException("Command JGE must have 1 argument not Null arguments.");
 		
 		if(command.getLeft().type() != ArgType.LABEL)
-			throw new ParserException("Command JGT has invalid first argument");
+			throw new ParserException("Command JGE has invalid first argument");
 		
 		if (command.getRight().type() != ArgType.NONE)
-			throw new ParserException("Command JGT has invalid second argument");
+			throw new ParserException("Command JGE has invalid second argument");
 	}
+	private void checkJlCommand(Command command){
+		if(command.getLeft() == null || command.getRight() == null)
+			throw new ParserException("Command JL must have 1 argument not Null arguments.");
+		
+		if(command.getLeft().type() != ArgType.LABEL)
+			throw new ParserException("Command JL has invalid first argument");
+		
+		if (command.getRight().type() != ArgType.NONE)
+			throw new ParserException("Command JL has invalid second argument");
+	}
+	private void checkJleCommand(Command command){
+		if(command.getLeft() == null || command.getRight() == null)
+			throw new ParserException("Command JLE must have 1 argument not Null arguments.");
+		
+		if(command.getLeft().type() != ArgType.LABEL)
+			throw new ParserException("Command JLE has invalid first argument");
+		
+		if (command.getRight().type() != ArgType.NONE)
+			throw new ParserException("Command JLE has invalid second argument");
+	}
+	
+	
+	
+	
+	
+	
+	
+	
 	
 }

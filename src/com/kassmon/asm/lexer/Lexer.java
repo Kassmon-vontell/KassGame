@@ -35,11 +35,18 @@ public class Lexer {
         addTokenPattern("xor\\b",STATEMENT);
         
         addTokenPattern("jmp\\b",STATEMENT);
-        addTokenPattern("load\\b",STATEMENT);
-        addTokenPattern("store\\b",STATEMENT);
         addTokenPattern("mov\\b",STATEMENT);
         
-        addTokenPattern("PORT[0-9][0-9]?\\b",REGISTER_KEYWORD);
+        addTokenPattern("cmp\\b",STATEMENT);
+        addTokenPattern("je\\b",STATEMENT);
+        addTokenPattern("jne\\b",STATEMENT);
+        addTokenPattern("jg\\b",STATEMENT);
+        addTokenPattern("jge\\b",STATEMENT);
+        addTokenPattern("jl\\b",STATEMENT);
+        addTokenPattern("jle\\b",STATEMENT);
+        
+        addTokenPattern("PORT[0-9]\\b",REGISTER_KEYWORD);
+        addTokenPattern("PORT1[0-5]\\b",REGISTER_KEYWORD);
         
     	addTokenPattern("\\/\\/.*", COMMENT);
         addTokenPattern("[ \\t]+", SPACE);
@@ -79,15 +86,15 @@ public class Lexer {
             if (!unknownCharacters.isEmpty())
                 throw new LexerException("unknown token: " + unknownCharacters);
             
-            if (token.getType() == SPACE){
+            if (token.type() == SPACE){
                 getToken(false);
                 continue;
             }
-            if (token.getType() == COMMENT) {
+            if (token.type() == COMMENT) {
                 getToken(false);
                 continue;
             }
-            if (token.getType() == NEWLINE) {
+            if (token.type() == NEWLINE) {
                 getToken(false);
                 lineNumber++;
                 continue;

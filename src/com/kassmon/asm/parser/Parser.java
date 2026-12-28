@@ -2,7 +2,6 @@ package com.kassmon.asm.parser;
 
 import com.kassmon.asm.ast.Script;
 import com.kassmon.asm.ast.statment.command.Command;
-import com.kassmon.asm.ast.statment.command.CommandId;
 import com.kassmon.asm.ast.statment.info.Eof;
 import com.kassmon.asm.ast.statment.info.Label;
 import com.kassmon.asm.lexer.Lexer;
@@ -15,8 +14,6 @@ import com.kassmon.exceptions.LexerException;
 import com.kassmon.exceptions.ParserException;
 
 import java.util.ArrayList;
-
-import static com.kassmon.asm.ast.statment.command.CommandId.*;
 
 @SuppressWarnings("unused")
 public class Parser{
@@ -46,143 +43,73 @@ public class Parser{
 	
 	private Statement parseStatement() {
 		Token token = lexer.lex(true);
-		if (token.getType() == TokenType.LABEL) return parseLabel();
-		if (token.getType() == TokenType.STATEMENT) return parseCommand();
-		if (token.getType() == TokenType.EOF) return new Eof(token.getLine());
+		if (token.type() == TokenType.LABEL) return parseLabel();
+		if (token.type() == TokenType.STATEMENT) return parseCommand();
+		if (token.type() == TokenType.EOF) return new Eof(token.line());
 		return null;
 	}
 	
 	private Label parseLabel() {
 		Token token = lexer.lex(false);
-		return new Label(token.getLexeme().substring(1), token.getLine());
+		return new Label(token.lexeme().substring(1), token.line());
 	}
 	
 	private Command parseCommand() {
 		Token token = lexer.lex(false);
-		CommandId commandId = getCommandId(token.getLexeme());
+		String commandId = token.lexeme();
 		
-		switch(commandId) {
-			case NOP -> {
-				return new Command(NOP, nullArg(), nullArg(), token.getLine());
-			}
+		return switch(commandId) {
+			case "nop" -> new Command("nop", nullArg(), nullArg(), token.line());
 			
-			case ADD -> {
-				return new Command(ADD, parseArgument(), parseArgument(), token.getLine());
-			}
-			case SUB -> {
-				return new Command(SUB, parseArgument(), parseArgument(), token.getLine());
-			}
-			case MUL -> {
-				return new Command(MUL, parseArgument(), parseArgument(), token.getLine());
-			}
-			case DIV -> {
-				return new Command(DIV, parseArgument(), parseArgument(), token.getLine());
-			}
-			case MOD -> {
-				return new Command(MOD, parseArgument(), parseArgument(), token.getLine());
-			}
+			case "add" -> new Command("add", parseArgument(), parseArgument(), token.line());
+			case "sub" -> new Command("sub", parseArgument(), parseArgument(), token.line());
+			case "mul" -> new Command("mul", parseArgument(), parseArgument(), token.line());
+			case "div" -> new Command("div", parseArgument(), parseArgument(), token.line());
+			case "mod" -> new Command("mod", parseArgument(), parseArgument(), token.line());
 			
-			case NOT -> {
-				return new Command(NOT, parseArgument(), nullArg(), token.getLine());
-			}
-			case OR -> {
-				return new Command(OR, parseArgument(), nullArg(), token.getLine());
-			}
-			case AND -> {
-				return new Command(AND, parseArgument(), nullArg(), token.getLine());
-			}
-			case XOR -> {
-				return new Command(XOR, parseArgument(), nullArg(), token.getLine());
-			}
+			case "not" -> new Command("not", parseArgument(), nullArg(), token.line());
+			case "or" -> new Command("or", parseArgument(), nullArg(), token.line());
+			case "and" -> new Command("and", parseArgument(), nullArg(), token.line());
+			case "xor" -> new Command("xor", parseArgument(), nullArg(), token.line());
 			
-			case JMP -> {
-				return new Command(JMP, parseArgument(), nullArg(), token.getLine());
-			}
+			case "jmp" -> new Command("jmp", parseArgument(), nullArg(), token.line());
+			case "mov" -> new Command("mov", parseArgument(), parseArgument(), token.line());
 			
-			case LOAD -> {
-				return new Command(LOAD, parseArgument(), parseArgument(), token.getLine());
-			}
-			case STORE -> {
-				return new Command(STORE, parseArgument(), parseArgument(), token.getLine());
-			}
-			case MOV -> {
-				return new Command(MOV, parseArgument(), parseArgument(), token.getLine());
-			}
+			case "cmp" -> new Command("cmp", parseArgument(), parseArgument(), token.line());
+			case "je" -> new Command("je", parseArgument(), nullArg(), token.line());
+			case "jne" -> new Command("jne", parseArgument(), nullArg(), token.line());
+			case "jg" -> new Command("jg", parseArgument(), nullArg(), token.line());
+			case "jge" -> new Command("jge", parseArgument(), nullArg(), token.line());
+			case "jl" -> new Command("jl", parseArgument(), nullArg(), token.line());
+			case "jle" -> new Command("jle", parseArgument(), nullArg(), token.line());
 			
-			case CMP -> {
-				return new Command(CMP, parseArgument(), parseArgument(), token.getLine());
-			}
-			case JEQ -> {
-				return new Command(JEQ, parseArgument(), nullArg(), token.getLine());
-			}
-			case JNE -> {
-				return new Command(JNE, parseArgument(), nullArg(), token.getLine());
-			}
-			case JLT -> {
-				return new Command(JLT, parseArgument(), nullArg(), token.getLine());
-			}
-			case JGT -> {
-				return new Command(JGT, parseArgument(), nullArg(), token.getLine());
-			}
-			
-			default -> {
-				return null;
-			}
-		}
-	}
-	
-	private CommandId getCommandId(String command) {
-		return switch (command) {
-			case "add" -> ADD;
-			case "sub" -> CommandId.SUB;
-			case "mul" -> CommandId.MUL;
-			case "div" -> CommandId.DIV;
-			case "mod" -> CommandId.MOD;
-			
-			case "not" -> CommandId.NOT;
-			case "or" -> CommandId.OR;
-			case "and" -> CommandId.AND;
-			case "xor" -> CommandId.XOR;
-			
-			case "jmp" -> CommandId.JMP;
-			case "load" -> CommandId.LOAD;
-			case "store" -> CommandId.STORE;
-			case "mov" -> CommandId.MOV;
-			
-			case "cmp" -> CommandId.CMP;
-			case "jeq" -> CommandId.JEQ;
-			case "jne" -> CommandId.JNE;
-			case "jlt" -> CommandId.JLT;
-			case "jgt" -> CommandId.JGT;
-			case "nop" -> CommandId.NOP;
-			
-			default -> throw new ParserException("Unknown command: " + command);
+			default -> throw new ParserException("Unknown command on line " + token.line());
 		};
 	}
 	
 	private Arg parseArgument() {
 		Token token = lexer.lex(false);
 		
-		switch (token.getType()) {
+		switch (token.type()) {
 			case STATEMENT ->
-				throw new ParserException("Unexpected statement token on line " + token.getLine());
+				throw new ParserException("Unexpected statement token on line " + token.line());
 			case REGISTER_KEYWORD -> {
-					return new Arg(token.getLexeme(), ArgType.REGISTER_KEYWORD, token.getLine());
+					return new Arg(token.lexeme(), ArgType.REGISTER_KEYWORD, token.line());
 			}
 			case INTEGER -> {
-				return new Arg(token.getLexeme(), ArgType.INTEGER, token.getLine());
+				return new Arg(token.lexeme(), ArgType.INTEGER, token.line());
 			}
 			case HEX -> {
-				return new Arg(token.getLexeme().substring(2), ArgType.HEX, token.getLine());
+				return new Arg(token.lexeme().substring(2), ArgType.HEX, token.line());
 			}
 			case REGISTER -> {
-				return new Arg(token.getLexeme().substring(1), ArgType.REGISTER, token.getLine());
+				return new Arg(token.lexeme().substring(1), ArgType.REGISTER, token.line());
 			}
 			case LABEL -> {
-				return new Arg(token.getLexeme().substring(1), ArgType.LABEL, token.getLine());
+				return new Arg(token.lexeme().substring(1), ArgType.LABEL, token.line());
 			}
 			
-			default -> throw new ParserException("Unexpected token type: " + token.getType());
+			default -> throw new ParserException("Unexpected token type: " + token.type());
 			
 		}
 	}
